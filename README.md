@@ -2,6 +2,8 @@
 
 **日本のバンド**を、メジャー・インディーズ問わず探せる検索サービスです。代表曲はその場で30秒試聴できます。
 
+🌐 **公開サイト: https://band-finder-phi.vercel.app**
+
 ## できること
 
 | 機能 | 内容 |
@@ -67,6 +69,10 @@ src/
    └─ labels.ts        … 日本語ラベル（ジャンル・都道府県など）
 ```
 
+## 公開のしくみ
+
+GitHub と Vercel が連携しています。`main` ブランチに反映されると本番サイトが自動で更新され、Pull Request を作るとプレビュー用のサイトが自動で作られます。
+
 ## 自分のパソコンで動かす
 
 Node.js 20 以上が必要です。
@@ -102,6 +108,7 @@ MusicBrainz は「1秒に1回まで」というルールがあるため、初回
 | まとめて実行 | `npm run test:all` | コードチェック・型チェック・上の3つ・本番ビルドをすべて実行 |
 
 E2E テストは初回だけ `npx playwright install chromium` でテスト用ブラウザを入れてください。
+公開中のサイトに対して E2E テストを行うときは `BASE_URL=https://band-finder-phi.vercel.app npm run test:e2e` を実行します。
 GitHub に push すると、GitHub Actions（`.github/workflows/ci.yml`）が同じテストを自動で実行します。
 
 ### 同名の海外アーティスト対策
