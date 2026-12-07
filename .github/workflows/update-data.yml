@@ -1,0 +1,33 @@
+# 毎月1回、バンド一覧データ（data/bands.json）を自動で更新します。
+# 更新されたデータは main ブランチに保存され、Vercel の本番サイトに自動で反映されます。
+# GitHub の「Actions」タブ → 「データ更新」→「Run workflow」で手動実行もできます。
+name: データ更新
+
+on:
+  schedule:
+    - cron: "0 18 1 * *" # 毎月1日 午前3時（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Deezer は1回あたり最大8000組、メンバー情報は最大3000組ずつ調べます（残りは翌月以降に続きから）
+      - run: node scripts/build-data.mjs
+        env:
+          DEEZER_LIMIT: "8000"
+          LOOKUP_LIMIT: "3000"
+      - name: 変更があれば保存
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bands.json data/areas.json
+          git diff --cached --quiet || (git commit -m "バンド一覧データを更新" && git push)
